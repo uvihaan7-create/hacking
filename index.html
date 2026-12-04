@@ -1,18 +1,21 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Security Alert</title>
 
 <style>
+* { box-sizing: border-box; }
+
 body {
     margin: 0;
     background: #050505;
     color: red;
     font-family: Arial, sans-serif;
     text-align: center;
-    height: 100vh;
+    min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -21,15 +24,16 @@ body {
 .container {
     padding: 20px;
     width: 90%;
+    max-width: 500px;
 }
 
 h1 {
     font-size: 32px;
-    animation: blink 0.5s infinite;
+    animation: blink .5s infinite;
 }
 
 @keyframes blink {
-    50% { opacity: 0.3; }
+    50% { opacity: .3; }
 }
 
 .progress {
@@ -45,7 +49,7 @@ h1 {
     width: 0%;
     height: 100%;
     background: red;
-    transition: width 0.1s;
+    transition: width .1s;
 }
 
 #result {
@@ -53,8 +57,14 @@ h1 {
     color: #00ff66;
 }
 
-p {
-    color: white;
+#result h1 { animation: none; }
+
+p { color: white; }
+
+#hint {
+    color: #888;
+    font-size: 12px;
+    margin-top: 30px;
 }
 </style>
 </head>
@@ -73,55 +83,77 @@ p {
 
 <p id="percent">0%</p>
 
+<p id="hint">Tap anywhere to continue</p>
+
 </div>
 
 <div class="container" id="result">
-    <h1>YOU ARE PRANKED!</h1>
-    <h2>BY VIHAAN 😂</h2>
-    <p>Your phone is completely safe!</p>
+
+<h1>YOU ARE PRANKED!</h1>
+
+<h2>BY VIHAAN 😂</h2>
+
+<p>Your phone is completely safe!</p>
+
 </div>
 
 <script>
 
+let started = false;
 let percent = 0;
 
-// Generate electronic prank sound
-function playSound() {
-    const audio = new (window.AudioContext ||
-                       window.webkitAudioContext)();
+async function startPrank() {
 
-    let oscillator = audio.createOscillator();
-    let gain = audio.createGain();
+    if (started) return;
+    started = true;
 
-    oscillator.type = "sawtooth";
-    oscillator.frequency.value = 180;
+    // Start sound after user interaction
+    try {
 
-    gain.gain.value = 0.04;
+        const AudioContextClass =
+            window.AudioContext ||
+            window.webkitAudioContext;
 
-    oscillator.connect(gain);
-    gain.connect(audio.destination);
+        const audio = new AudioContextClass();
 
-    oscillator.start();
+        await audio.resume();
 
-    oscillator.frequency.linearRampToValueAtTime(
-        900, audio.currentTime + 2
-    );
+        const osc = audio.createOscillator();
+        const lfo = audio.createOscillator();
 
-    oscillator.frequency.linearRampToValueAtTime(
-        150, audio.currentTime + 5.5
-    );
+        const modulation = audio.createGain();
+        const volume = audio.createGain();
 
-    setTimeout(() => {
-        oscillator.stop();
-        audio.close();
-    }, 5600);
-}
+        osc.type = "sawtooth";
+        osc.frequency.value = 650;
 
-function startPrank() {
+        lfo.type = "sine";
+        lfo.frequency.value = 1.5;
 
-    playSound();
+        modulation.gain.value = 230;
+        volume.gain.value = 0.035;
 
-    let timer = setInterval(() => {
+        lfo.connect(modulation);
+        modulation.connect(osc.frequency);
+
+        osc.connect(volume);
+        volume.connect(audio.destination);
+
+        osc.start();
+        lfo.start();
+
+        setTimeout(async () => {
+            osc.stop();
+            lfo.stop();
+            await audio.close();
+        }, 5500);
+
+    } catch (error) {
+        console.log("Audio unavailable:", error);
+    }
+
+    // Scanning animation
+    const timer = setInterval(() => {
 
         percent += 2;
 
@@ -132,6 +164,7 @@ function startPrank() {
             percent + "%";
 
         if (percent >= 100) {
+
             clearInterval(timer);
 
             document.getElementById("main").style.display =
@@ -142,11 +175,12 @@ function startPrank() {
         }
 
     }, 100);
-
 }
 
-document.body.addEventListener("click", startPrank,
-{ once: true });
+// First click anywhere starts the prank
+document.addEventListener("click", startPrank, {
+    once: true
+});
 
 </script>
 
