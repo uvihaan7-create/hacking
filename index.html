@@ -1,5 +1,5 @@
 
-async function playCyberSound() {
+async function playSiren() {
 
     const AudioCtx =
         window.AudioContext || window.webkitAudioContext;
@@ -8,81 +8,53 @@ async function playCyberSound() {
     await ctx.resume();
 
     const master = ctx.createGain();
-    master.gain.value = 0.045;
+    master.gain.value = 0.055;
     master.connect(ctx.destination);
 
-    // 1. Deep futuristic bass
+    const siren = ctx.createOscillator();
+    const sirenGain = ctx.createGain();
+
+    siren.type = "sawtooth";
+
+    // Rising and falling siren pitch
+    const now = ctx.currentTime;
+
+    siren.frequency.setValueAtTime(450, now);
+    siren.frequency.linearRampToValueAtTime(1100, now + 0.7);
+    siren.frequency.linearRampToValueAtTime(450, now + 1.4);
+    siren.frequency.linearRampToValueAtTime(1100, now + 2.1);
+    siren.frequency.linearRampToValueAtTime(450, now + 2.8);
+    siren.frequency.linearRampToValueAtTime(1100, now + 3.5);
+    siren.frequency.linearRampToValueAtTime(450, now + 4.2);
+    siren.frequency.linearRampToValueAtTime(900, now + 5.0);
+    siren.frequency.linearRampToValueAtTime(350, now + 5.5);
+
+    sirenGain.gain.setValueAtTime(0, now);
+    sirenGain.gain.linearRampToValueAtTime(0.7, now + 0.15);
+    sirenGain.gain.setValueAtTime(0.7, now + 5.1);
+    sirenGain.gain.linearRampToValueAtTime(0, now + 5.5);
+
+    siren.connect(sirenGain);
+    sirenGain.connect(master);
+
+    siren.start(now);
+    siren.stop(now + 5.6);
+
+    // Deep secondary warning tone
     const bass = ctx.createOscillator();
     const bassGain = ctx.createGain();
 
-    bass.type = "sawtooth";
-    bass.frequency.setValueAtTime(90, ctx.currentTime);
-    bass.frequency.exponentialRampToValueAtTime(
-        38, ctx.currentTime + 2
-    );
-
-    bassGain.gain.setValueAtTime(0, ctx.currentTime);
-    bassGain.gain.linearRampToValueAtTime(
-        0.7, ctx.currentTime + 0.3
-    );
-    bassGain.gain.exponentialRampToValueAtTime(
-        0.01, ctx.currentTime + 5.3
-    );
+    bass.type = "triangle";
+    bass.frequency.value = 110;
+    bassGain.gain.value = 0.25;
 
     bass.connect(bassGain);
     bassGain.connect(master);
 
-    bass.start();
-    bass.stop(ctx.currentTime + 5.5);
+    bass.start(now);
+    bass.stop(now + 5.5);
 
-    // 2. Digital rising-falling alarm
-    const alarm = ctx.createOscillator();
-    const alarmGain = ctx.createGain();
-
-    alarm.type = "square";
-
-    alarm.frequency.setValueAtTime(350, ctx.currentTime);
-    alarm.frequency.linearRampToValueAtTime(
-        1100, ctx.currentTime + 1.5
-    );
-    alarm.frequency.linearRampToValueAtTime(
-        400, ctx.currentTime + 3
-    );
-    alarm.frequency.linearRampToValueAtTime(
-        1300, ctx.currentTime + 4.5
-    );
-
-    alarmGain.gain.value = 0.16;
-
-    alarm.connect(alarmGain);
-    alarmGain.connect(master);
-
-    alarm.start();
-    alarm.stop(ctx.currentTime + 5.2);
-
-    // 3. Digital glitch pulses
-    for (let i = 0; i < 12; i++) {
-
-        const glitch = ctx.createOscillator();
-        const g = ctx.createGain();
-
-        const start = ctx.currentTime + i * 0.4;
-
-        glitch.type = "square";
-        glitch.frequency.value =
-            180 + Math.random() * 1400;
-
-        g.gain.setValueAtTime(0.12, start);
-        g.gain.exponentialRampToValueAtTime(
-            0.001, start + 0.12
-        );
-
-        glitch.connect(g);
-        g.connect(master);
-
-        glitch.start(start);
-        glitch.stop(start + 0.13);
-    }
-
-    setTimeout(() => ctx.close(), 6000);
+    setTimeout(() => {
+        ctx.close();
+    }, 6000);
 }
