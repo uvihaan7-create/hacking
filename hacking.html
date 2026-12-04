@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Alert</title>
+
+<style>
+body {
+    margin: 0;
+    background: #050505;
+    color: red;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    padding: 20px;
+    width: 90%;
+}
+
+h1 {
+    font-size: 32px;
+    animation: blink 0.5s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: 0.3; }
+}
+
+.progress {
+    width: 100%;
+    height: 12px;
+    background: #333;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 25px;
+}
+
+.bar {
+    width: 0%;
+    height: 100%;
+    background: red;
+    transition: width 0.1s;
+}
+
+#result {
+    display: none;
+    color: #00ff66;
+}
+
+p {
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="main">
+
+<h1>⚠ YOUR PHONE IS HACKED!</h1>
+
+<p id="status">Initializing security scan...</p>
+
+<div class="progress">
+    <div class="bar" id="bar"></div>
+</div>
+
+<p id="percent">0%</p>
+
+</div>
+
+<div class="container" id="result">
+    <h1>YOU ARE PRANKED!</h1>
+    <h2>BY VIHAAN 😂</h2>
+    <p>Your phone is completely safe!</p>
+</div>
+
+<script>
+
+let percent = 0;
+
+// Generate electronic prank sound
+function playSound() {
+    const audio = new (window.AudioContext ||
+                       window.webkitAudioContext)();
+
+    let oscillator = audio.createOscillator();
+    let gain = audio.createGain();
+
+    oscillator.type = "sawtooth";
+    oscillator.frequency.value = 180;
+
+    gain.gain.value = 0.04;
+
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+
+    oscillator.start();
+
+    oscillator.frequency.linearRampToValueAtTime(
+        900, audio.currentTime + 2
+    );
+
+    oscillator.frequency.linearRampToValueAtTime(
+        150, audio.currentTime + 5.5
+    );
+
+    setTimeout(() => {
+        oscillator.stop();
+        audio.close();
+    }, 5600);
+}
+
+function startPrank() {
+
+    playSound();
+
+    let timer = setInterval(() => {
+
+        percent += 2;
+
+        document.getElementById("bar").style.width =
+            percent + "%";
+
+        document.getElementById("percent").innerText =
+            percent + "%";
+
+        if (percent >= 100) {
+            clearInterval(timer);
+
+            document.getElementById("main").style.display =
+                "none";
+
+            document.getElementById("result").style.display =
+                "block";
+        }
+
+    }, 100);
+
+}
+
+document.body.addEventListener("click", startPrank,
+{ once: true });
+
+</script>
+
+</body>
+</html>
