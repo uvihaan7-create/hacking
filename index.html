@@ -1,77 +1,188 @@
 
-async function playGlitchSound() {
-  const AudioContext = window.AudioContext || window.webkitAudioContext;
-  const ctx = new AudioContext();
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Alert</title>
 
-  await ctx.resume();
+<style>
+* { box-sizing: border-box; }
 
-  const master = ctx.createGain();
-  master.gain.value = 0.35;
-  master.connect(ctx.destination);
-
-  const duration = 5.5;
-  const now = ctx.currentTime;
-
-  // Digital glitch pulses
-  for (let i = 0; i < 24; i++) {
-    const t = now + i * 0.19;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = i % 2 === 0 ? "square" : "sawtooth";
-    osc.frequency.setValueAtTime(
-      250 + Math.random() * 1500, t
-    );
-
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.35, t + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
-
-    osc.connect(gain);
-    gain.connect(master);
-
-    osc.start(t);
-    osc.stop(t + 0.12);
-  }
-
-  // Rising digital alarm
-  const sweep = ctx.createOscillator();
-  const sweepGain = ctx.createGain();
-
-  sweep.type = "sawtooth";
-  sweep.frequency.setValueAtTime(180, now);
-  sweep.frequency.exponentialRampToValueAtTime(1400, now + 2.5);
-  sweep.frequency.exponentialRampToValueAtTime(300, now + 4.8);
-
-  sweepGain.gain.setValueAtTime(0.0001, now);
-  sweepGain.gain.linearRampToValueAtTime(0.16, now + 0.3);
-  sweepGain.gain.setValueAtTime(0.12, now + 4.5);
-  sweepGain.gain.exponentialRampToValueAtTime(0.0001, now + 5.3);
-
-  sweep.connect(sweepGain);
-  sweepGain.connect(master);
-
-  sweep.start(now);
-  sweep.stop(now + 5.4);
-
-  // Deep bass impact
-  const bass = ctx.createOscillator();
-  const bassGain = ctx.createGain();
-
-  bass.type = "sine";
-  bass.frequency.setValueAtTime(90, now + 4.6);
-  bass.frequency.exponentialRampToValueAtTime(35, now + 5.5);
-
-  bassGain.gain.setValueAtTime(0.0001, now);
-  bassGain.gain.setValueAtTime(0.45, now + 4.6);
-  bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 5.5);
-
-  bass.connect(bassGain);
-  bassGain.connect(master);
-
-  bass.start(now + 4.6);
-  bass.stop(now + 5.5);
-
-  // Clean up
-  setTimeout(() => ctx.close(), 6000);
+body {
+    margin: 0;
+    background: #050505;
+    color: red;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
+
+.container {
+    padding: 20px;
+    width: 90%;
+    max-width: 500px;
+}
+
+h1 {
+    font-size: 32px;
+    animation: blink .5s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: .3; }
+}
+
+.progress {
+    width: 100%;
+    height: 12px;
+    background: #333;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 25px;
+}
+
+.bar {
+    width: 0%;
+    height: 100%;
+    background: red;
+    transition: width .1s;
+}
+
+#result {
+    display: none;
+    color: #00ff66;
+}
+
+#result h1 { animation: none; }
+
+p { color: white; }
+
+#hint {
+    color: #888;
+    font-size: 12px;
+    margin-top: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="main">
+
+<h1>⚠ YOUR PHONE IS HACKED!</h1>
+
+<p id="status">Initializing security scan...</p>
+
+<div class="progress">
+    <div class="bar" id="bar"></div>
+</div>
+
+<p id="percent">0%</p>
+
+<p id="hint">Tap anywhere to continue</p>
+
+</div>
+
+<div class="container" id="result">
+
+<h1>YOU ARE PRANKED!</h1>
+
+<h2>BY VIHAAN 😂</h2>
+
+<p>Your phone is completely safe!</p>
+
+</div>
+
+<script>
+
+let started = false;
+let percent = 0;
+
+async function startPrank() {
+
+    if (started) return;
+    started = true;
+
+    // Start sound after user interaction
+    try {
+
+        const AudioContextClass =
+            window.AudioContext ||
+            window.webkitAudioContext;
+
+        const audio = new AudioContextClass();
+
+        await audio.resume();
+
+        const osc = audio.createOscillator();
+        const lfo = audio.createOscillator();
+
+        const modulation = audio.createGain();
+        const volume = audio.createGain();
+
+        osc.type = "sawtooth";
+        osc.frequency.value = 650;
+
+        lfo.type = "sine";
+        lfo.frequency.value = 1.5;
+
+        modulation.gain.value = 230;
+        volume.gain.value = 0.035;
+
+        lfo.connect(modulation);
+        modulation.connect(osc.frequency);
+
+        osc.connect(volume);
+        volume.connect(audio.destination);
+
+        osc.start();
+        lfo.start();
+
+        setTimeout(async () => {
+            osc.stop();
+            lfo.stop();
+            await audio.close();
+        }, 5500);
+
+    } catch (error) {
+        console.log("Audio unavailable:", error);
+    }
+
+    // Scanning animation
+    const timer = setInterval(() => {
+
+        percent += 2;
+
+        document.getElementById("bar").style.width =
+            percent + "%";
+
+        document.getElementById("percent").innerText =
+            percent + "%";
+
+        if (percent >= 100) {
+
+            clearInterval(timer);
+
+            document.getElementById("main").style.display =
+                "none";
+
+            document.getElementById("result").style.display =
+                "block";
+        }
+
+    }, 100);
+}
+
+// First click anywhere starts the prank
+document.addEventListener("click", startPrank, {
+    once: true
+});
+
+</script>
+
+</body>
+</html>
